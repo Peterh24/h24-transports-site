@@ -119,7 +119,12 @@ export function BookingTrip() {
         <ol>
           {STEPS.map((st, i) => (
             <li key={st.short} className={i < state.s + 0.02 ? (i === current ? "is-done is-current" : "is-done") : ""}>
-              <button type="button" onClick={() => goTo(i)} tabIndex={state.on ? 0 : -1}>
+              <button
+                type="button"
+                onClick={() => goTo(i)}
+                tabIndex={state.on ? 0 : -1}
+                aria-label={`Étape ${i + 1} : ${st.short}`}
+              >
                 <i aria-hidden="true" />
                 <span className="tnum">0{i + 1}</span>
                 <b>{st.short}</b>
