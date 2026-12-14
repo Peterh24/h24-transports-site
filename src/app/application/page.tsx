@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { AppScreens } from "@/components/sections/AppScreens";
 import { BookingTrip } from "@/components/sections/BookingTrip";
-import { TruckScene } from "@/components/scene/TruckScene";
 import { Faq } from "@/components/sections/Faq";
 import { Cta } from "@/components/sections/Cta";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
@@ -115,10 +114,6 @@ export default function AppPage() {
     <>
       <JsonLd data={jsonLd} />
       <RevealOnScroll />
-      {/* Décor 3D fixe, propre à cette page. Les repères `data-cam` pilotent la
-          caméra : l'en-tête, les sept haltes du parcours, puis un survol. */}
-      <TruckScene />
-      <span className="cam-mark" data-cam="page" aria-hidden="true" />
       <PageHeader
         eyebrow="Univers · Application mobile"
         title="Pilotez vos transports."

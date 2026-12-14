@@ -1,50 +1,31 @@
-/* ===== Page Application : décor 3D et parcours d'une réservation =====
-   Feuille propre à cette page (importée par `page.tsx`). Le camion filaire
-   (`TruckScene`) est fixe derrière le contenu ; le reste du site n'est pas
-   touché : tout est rangé sous `.scene`, `.app3d` et `.trip`. */
-
+/* Le décor reste épinglé uniquement pendant les sept étapes. */
 .scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: #000;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
   pointer-events: none;
+  background: #080909 url(/images/flotte/truck-20m3.jpg) 70% center / cover no-repeat;
 }
 .scene canvas {
-  display: block;
   width: 100%;
   height: 100%;
-  transition: opacity 0.2s linear;
+  display: block;
 }
-/* Le contenu de la page vient après le décor et il est déjà positionné
-   (`section`, `.trip`) : il passe devant. Le pied de page aussi. */
-body:has(.scene) .footer {
-  position: relative;
-  z-index: 1;
-  margin-top: 0;
-}
-/* Repère de caméra de l'en-tête : un point, au milieu du premier écran. */
-.cam-mark {
+.scene::after {
+  content: "";
   position: absolute;
-  top: 50vh;
-  left: 0;
-  width: 0;
-  height: 0;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #030507f7, #06080bda 23%, transparent 54%),
+    linear-gradient(#06080b99, transparent 36%, transparent 65%, #040608ee);
 }
-/* Blocs de lecture : un voile sombre, pour que le camion ne passe pas dans
-   les lignes. L'en-tête et les haltes du parcours laissent voir le décor. */
-body:has(.scene) main section:not(.trip-step):not(.page-header) {
-  background: rgba(10, 9, 8, 0.86);
-}
-body:has(.scene) .page-header {
-  border-bottom: 0;
-}
-
 /* ----- Parcours : sept haltes plein écran, transparentes. Une feuille de
    route sous la barre de navigation, la ligne des haltes en bas. ----- */
 
 .trip {
   position: relative;
+  isolation: isolate;
   --line: rgba(255, 255, 255, 0.12);
   --line-strong: rgba(255, 255, 255, 0.28);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,7 +49,9 @@ body:has(.scene) .page-header {
   max-width: 16em;
 }
 .trip-intro p {
-  text-shadow: 0 0 14px #0a0908, 0 0 4px #0a0908;
+  text-shadow:
+    0 0 14px #0a0908,
+    0 0 4px #0a0908;
 }
 .trip-intro {
   min-height: 70vh;
@@ -105,7 +88,9 @@ body:has(.scene) .page-header {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-dim);
-  transition: color 0.3s, border-color 0.3s;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
 }
 .trip-skip:hover {
   color: #fff;
@@ -116,24 +101,21 @@ body:has(.scene) .page-header {
 }
 
 .trip-step {
-  min-height: 150vh;
+  min-height: 100vh;
   display: flex;
   padding: 0 var(--gutter);
 }
 .trip-card {
-  position: sticky;
-  top: calc(100vh - 430px);
-  align-self: flex-start;
-  margin-top: 46vh;
-  margin-bottom: 20vh;
-  width: min(440px, 100%);
+  width: min(440px, 33vw);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  opacity: 0.18;
+  opacity: 0;
   transform: translateY(18px);
-  transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.8s var(--ease-out);
 }
 /* halo sombre sous la fiche : le texte reste lisible quand le camion passe derrière */
 .trip-card::before {
@@ -188,7 +170,9 @@ body:has(.scene) .page-header {
   z-index: 60;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-out);
 }
 .trip-hud.is-on,
 .trip-line.is-on {
@@ -293,7 +277,10 @@ body:has(.scene) .page-header {
   border-radius: 50%;
   border: 1px solid var(--fg-mute);
   background: #09090b;
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
 }
 .trip-line li:last-child button {
   flex-direction: row-reverse;
@@ -317,22 +304,22 @@ body:has(.scene) .page-header {
   background: var(--accent);
 }
 .trip-line li.is-current button i {
-  box-shadow: 0 0 0 4px rgba(245, 146, 57, 0.22), 0 0 14px var(--accent);
+  box-shadow:
+    0 0 0 4px rgba(245, 146, 57, 0.22),
+    0 0 14px var(--accent);
 }
 
 @media (max-width: 860px) {
   .trip-intro {
     min-height: 60vh;
   }
-  .trip-step {
-    min-height: 135vh;
-  }
+
   .trip-card {
-    top: auto;
-    bottom: 96px;
-    margin-top: 62vh;
-    padding: 18px 16px 20px;
-    background: linear-gradient(180deg, rgba(9, 9, 11, 0.5), rgba(9, 9, 11, 0.92) 30%);
+    width: 100%;
+
+    gap: 10px;
+    padding: 14px 0;
+    background: transparent;
     border-top: 1px solid var(--line);
   }
   .trip-card::before {
@@ -401,4 +388,178 @@ body:has(.scene) .page-header {
     transform: none;
     transition: none;
   }
+}
+
+.trip {
+  overflow: clip;
+}
+.trip-card p {
+  color: #e0e1e3;
+}
+.trip-tags li {
+  border-radius: 6px;
+  background: #0b0d1199;
+}
+.trip-index {
+  font-size: 11px;
+}
+.trip-line button {
+  color: #c6c7ca;
+}
+.trip-card .btn {
+  font-size: 13px;
+  letter-spacing: 0;
+  border-radius: 8px;
+  padding: 14px 17px;
+}
+@media (max-width: 860px) {
+  .scene::after {
+    background: linear-gradient(#05070a99, transparent 25%, transparent 41%, #040609d9 55%, #040609 78%);
+  }
+  .trip-intro {
+    background: linear-gradient(#080808ee, #08080888);
+  }
+  .trip-index {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+  .trip-line button::after {
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 40px;
+    margin: -24px 0 0 -18px;
+  }
+}
+@media (max-height: 780px) {
+  .trip-card {
+    gap: 8px;
+  }
+  .trip-tags {
+    display: none;
+  }
+  .trip-title {
+    font-size: clamp(23px, 3vw, 34px);
+  }
+  .trip-card p {
+    font-size: 14px;
+  }
+}
+
+.trip-overlay {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: 2;
+  pointer-events: none;
+}
+.trip-description {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.trip-card {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  margin: 0;
+  transform: translateY(-42%);
+}
+.trip-card.is-current {
+  transform: translateY(-50%);
+}
+.trip-card.is-current a {
+  pointer-events: auto;
+}
+
+.trip-hud.is-on,
+.trip-line.is-on {
+  z-index: 3;
+}
+@media (max-width: 860px) {
+  .trip-card,
+  .trip-card.is-current {
+    top: 51%;
+    width: calc(100% - var(--gutter) * 2);
+    transform: none;
+  }
+}
+@media (max-height: 650px) {
+  .trip-card {
+    top: 42%;
+  }
+  .trip-line {
+    bottom: 4px;
+  }
+  .trip-hud {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-card:not(.is-current) {
+    opacity: 0;
+  }
+}
+
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0909094d, transparent 30%);
+}
+@media (max-width: 860px) {
+  .scene {
+    background-size: 155% auto;
+    background-position: 50% 25%;
+  }
+}
+@media (min-width: 861px) and (max-width: 1070px) {
+  .trip-line button {
+    letter-spacing: 0.03em;
+    font-size: 9px;
+  }
+}
+@media (max-height: 700px) and (max-width: 860px) {
+  .trip-card,
+  .trip-card.is-current {
+    top: 47%;
+    gap: 5px;
+  }
+  .trip-card p {
+    line-height: 1.35;
+  }
+  .trip-card .btn {
+    padding-block: 8px;
+    margin-top: 1px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene::after {
+    background: linear-gradient(90deg, #05070aff, #05070aea 29%, transparent 60%);
+  }
+  .trip-card,
+  .trip-card.is-current {
+    width: 38vw;
+    top: 51%;
+    transform: translateY(-50%);
+    padding: 0;
+    border: none;
+  }
+  .trip-index {
+    display: none;
+  }
+  .trip-title {
+    font-size: 20px;
+  }
+  .trip-card p,
+  .trip-card .btn {
+    font-size: 12px;
+  }
+}
+
+/* Sur la recette, laisser le libellé de chaque étape au-dessus de la pastille de développement. */
+body:has(.env-badge) .trip-line {
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
 }
