@@ -23,7 +23,7 @@ export function Campaign() {
 
   return (
     <section
-      className="campaign section-tight"
+      className={`campaign section-tight${campaign.theme ? ` campaign--${campaign.theme}` : ""}`}
       id="temps-fort"
       aria-labelledby="campaign-title"
     >
@@ -41,6 +41,9 @@ export function Campaign() {
         </div>
       ) : null}
       <div className="campaign-glow" aria-hidden="true" />
+      {campaign.theme === "fetes" ? (
+        <div className="campaign-snow" aria-hidden="true" />
+      ) : null}
 
       <div className="container campaign-inner">
         <div className="campaign-text reveal">
@@ -67,6 +70,18 @@ export function Campaign() {
             ))}
           </div>
           <div className="mono dim campaign-source">{campaign.source}</div>
+
+          {/* Sans carte à droite, les boutons suivent le texte. */}
+          {!promo && !agenda ? (
+            <div className="campaign-actions campaign-actions-inline">
+              <a className="btn btn-primary" href={SITE.dashboard.order}>
+                Réserver pour janvier <span className="arrow" />
+              </a>
+              <Link className="btn-arrow" href={campaign.link.href}>
+                {campaign.link.label} <span className="arrow" />
+              </Link>
+            </div>
+          ) : null}
         </div>
 
         {promo ? (

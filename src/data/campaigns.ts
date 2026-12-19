@@ -87,6 +87,11 @@ export type CampaignEntry = {
   /** Page du site qui traite le sujet en détail. */
   link: { href: string; label: string };
   /**
+   * Habillage optionnel du bloc. `fetes` ajoute une neige légère, purement
+   * décorative, figée quand le visiteur demande moins d'animations.
+   */
+  theme?: "fetes";
+  /**
    * Fenêtre d'affichage du bloc. Décalage horaire **explicite** : le serveur
    * tourne en UTC, une date sans fuseau ferait basculer le bloc à 2 h du
    * matin heure de Paris, un jour trop tôt ou trop tard.
@@ -182,6 +187,33 @@ export const CAMPAIGNS: CampaignEntry[] = [
     /* Bascule à l'heure d'hiver le 25 octobre : la fin porte +01:00. */
     showFrom: "2026-10-20T00:00:00+02:00",
     showUntil: "2026-11-19T23:59:59+01:00",
+  },
+  {
+    /* Fermeture annuelle : mêmes dates que la signature des mails de
+       contact@ et que le post LinkedIn du 29 décembre. Sans code ni agenda,
+       le bloc porte ses boutons sous le texte. */
+    id: "fetes-2026-12",
+    eyebrow: "Bonnes fêtes · H24",
+    title: "Joyeuses fêtes.",
+    titleAccent: "On se retrouve le 4 janvier.",
+    window: "Fermeture · 22 décembre au soir → 4 janvier 2027",
+    intro:
+      "Toute l'équipe H24 vous souhaite de belles fêtes de fin d'année. Pendant la fermeture, la réservation en ligne reste ouverte : choisissez dès maintenant vos dates de janvier, votre demande sera traitée à notre retour.",
+    facts: [
+      { value: "22.12", label: "Fermeture le soir" },
+      { value: "04.01", label: "Réouverture" },
+      { value: "24/7", label: "Réservation en ligne" },
+    ],
+    source: "// Les demandes reçues pendant la fermeture sont traitées dès notre retour",
+    /* Rue parisienne illuminée, sans personne ni enseigne lisible : décor
+       seul, le sens est porté par le texte. */
+    image: { src: "/images/campagnes/fetes-paris.webp", position: "right center" },
+    link: { href: "/contact", label: "Nous écrire" },
+    theme: "fetes",
+    /* Heure d'hiver sur toute la fenêtre : +01:00. Le bloc s'éteint la veille
+       de la réouverture à minuit. */
+    showFrom: "2026-12-19T00:00:00+01:00",
+    showUntil: "2027-01-03T23:59:59+01:00",
   },
 ];
 /**
