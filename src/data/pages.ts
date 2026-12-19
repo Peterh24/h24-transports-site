@@ -32,8 +32,8 @@ export const PAGES: PageEntry[] = [
       "Transport audiovisuel, événementiel et urgent exclusif à Paris et en Île-de-France, 24h/24 et 7j/7 depuis 2014. Flotte, zones desservies et délais d'intervention.",
     /* Bloc « temps fort » ajouté le 2026-09-15 (cf. `src/data/campaigns.ts`) :
        à rebumper à chaque nouvelle campagne, rien ne le fait tout seul.
-       Salons de novembre ajoutés le 2026-10-06. */
-    updated: "2026-10-06",
+       Salons de novembre ajoutés le 2026-10-06, fêtes le 2026-12-19. */
+    updated: "2026-12-19",
     indexable: true,
     priority: 1,
     changeFrequency: "monthly",

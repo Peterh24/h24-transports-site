@@ -1385,6 +1385,70 @@ section {
   justify-content: space-between;
 }
 
+/* Boutons sous le texte, pour une campagne sans carte à droite. */
+.campaign-actions-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+}
+.campaign-actions-inline .btn-primary {
+  width: auto;
+}
+
+/* --- habillage « fêtes » : neige légère ---
+   Deux nappes de flocons en dégradés radiaux, qui descendent à des vitesses
+   différentes. Aucun fichier à charger, rien d'interactif ; figé quand le
+   visiteur demande moins d'animations. */
+.campaign-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 34% 62%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 58% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 76% 74%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 90% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 86%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 48% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 66% 52%, #fff 50%, transparent 51%);
+  background-size: 320px 320px;
+  animation: campaign-snow-fall 18s linear infinite;
+}
+.campaign-snow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(1px 1px at 8% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 40% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 66%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 86% 20%, #fff 50%, transparent 51%);
+  background-size: 210px 210px;
+  animation: campaign-snow-fall-near 11s linear infinite;
+}
+/* Les guirlandes sont le sujet de la photo : on leur laisse leur or. */
+.campaign--fetes .campaign-photo {
+  filter: grayscale(0.15) contrast(1.05);
+}
+@keyframes campaign-snow-fall {
+  from { background-position: 0 0; }
+  to { background-position: 40px 320px; }
+}
+@keyframes campaign-snow-fall-near {
+  from { background-position: 0 0; }
+  to { background-position: -30px 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-snow,
+  .campaign-snow::after {
+    animation: none;
+  }
+}
+
 /* --- agenda (campagne sans code promo) : même carte que le code promo --- */
 .campaign-events {
   list-style: none;
