@@ -106,8 +106,8 @@ export const PAGES: PageEntry[] = [
     path: "/application",
     label: "Application",
     summary:
-      "Application de pilotage des transports : création de courses, carnet d'adresses, suivi des statuts et de l'heure d'arrivée en temps réel, facturation intégrée, accès multi-utilisateur.",
-    updated: "2026-08-15",
+      "Application de pilotage des transports : création de courses, carnet d'adresses, suivi des statuts et de l'heure d'arrivée en temps réel, facturation intégrée, accès multi-utilisateur. La page détaille le parcours d'une réservation en sept étapes, de la demande en ligne à la livraison signée.",
+    updated: "2026-12-07",
     indexable: true,
     priority: 0.8,
     changeFrequency: "monthly",

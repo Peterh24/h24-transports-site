@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { AppScreens } from "@/components/sections/AppScreens";
+import { BookingTrip } from "@/components/sections/BookingTrip";
 import { Faq } from "@/components/sections/Faq";
 import { Cta } from "@/components/sections/Cta";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE } from "@/data/site";
 import { FAQ_APPLICATION } from "@/data/faq";
+import { BOOKING_STEPS } from "@/data/booking-steps";
 import { getPage } from "@/data/pages";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_REF, breadcrumb, faqPage, graph, webPage } from "@/lib/schema";
+import "./application-3d.css";
 
 const PAGE = getPage("/application");
 
@@ -54,6 +57,20 @@ const jsonLd = graph(
       "Facturation intégrée et archivage",
       "Collaboration multi-utilisateur sur un même compte",
     ],
+  },
+  // Le parcours affiché sur la page (`BookingTrip`), halte par halte.
+  {
+    "@type": "HowTo",
+    "@id": `${SITE.url}${PAGE.path}#parcours`,
+    name: "Réserver un transport avec H24 Transports",
+    description: "Les sept étapes d'une réservation, de la demande en ligne à la livraison signée.",
+    inLanguage: "fr-FR",
+    step: BOOKING_STEPS.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.title,
+      text: s.text,
+    })),
   },
   faqPage(PAGE.path, FAQ_APPLICATION),
 );
@@ -111,8 +128,9 @@ export default function AppPage() {
         grid={false}
         softGlow
       />
+      <BookingTrip />
       <AppScreens />
-      <section className="features-app">
+      <section className="features-app" data-cam="orbit">
         <div className="container">
           <div className="section-head reveal">
             <div className="left">

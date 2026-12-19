@@ -1,0 +1,565 @@
+/* Le décor reste épinglé uniquement pendant les sept étapes. */
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  pointer-events: none;
+  background: #080909 url(/images/flotte/truck-20m3.jpg) 70% center / cover no-repeat;
+}
+.scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #030507f7, #06080bda 23%, transparent 54%),
+    linear-gradient(#06080b99, transparent 36%, transparent 65%, #040608ee);
+}
+/* ----- Parcours : sept haltes plein écran, transparentes. Une feuille de
+   route sous la barre de navigation, la ligne des haltes en bas. ----- */
+
+.trip {
+  position: relative;
+  isolation: isolate;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-label: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+/* L'en-tête est opaque : le décor apparaît en fondu juste dessous. */
+.trip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34vh;
+  background: linear-gradient(var(--bg-0), transparent);
+  pointer-events: none;
+}
+.trip-intro {
+  position: relative;
+}
+.trip-intro h2 {
+  max-width: 16em;
+}
+.trip-intro p {
+  text-shadow:
+    0 0 14px #0a0908,
+    0 0 4px #0a0908;
+}
+.trip-intro {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 12vh var(--gutter) 0;
+  max-width: calc(var(--container, 1280px) + var(--gutter) * 2);
+  margin: 0 auto;
+}
+.trip-kicker,
+.trip-index {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.trip-intro p {
+  color: var(--fg-dim);
+  font-size: clamp(15px, 1.2vw, 18px);
+}
+.trip-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px dashed var(--line-strong);
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.trip-skip:hover {
+  color: #fff;
+  border-color: #fff;
+}
+.trip-skip .arrow {
+  transform: rotate(90deg);
+}
+
+.trip-step {
+  min-height: 100vh;
+  display: flex;
+  padding: 0 var(--gutter);
+}
+.trip-card {
+  width: min(440px, 33vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.8s var(--ease-out);
+}
+/* halo sombre sous la fiche : le texte reste lisible quand le camion passe derrière */
+.trip-card::before {
+  content: "";
+  position: absolute;
+  inset: -60px -90px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(10, 9, 8, 0.78), rgba(10, 9, 8, 0));
+  pointer-events: none;
+}
+.trip-card.is-current {
+  opacity: 1;
+  transform: none;
+}
+.trip-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 46px);
+  line-height: 1.02;
+  color: #fff;
+}
+.trip-card p {
+  max-width: 44ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+.trip-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.trip-tags li {
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.trip-card .btn {
+  margin-top: 8px;
+}
+
+/* feuille de route, sous la barre de navigation */
+.trip-hud,
+.trip-line {
+  position: fixed;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.trip-hud.is-on,
+.trip-line.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.trip-hud {
+  top: calc(var(--nav-h) + 14px);
+  left: 50%;
+  transform: translate(-50%, -12px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.72);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  white-space: nowrap;
+}
+.trip-hud.is-on {
+  transform: translate(-50%, 0);
+}
+.trip-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.trip-hud span:nth-child(3) {
+  color: #fff;
+}
+
+/* ligne des haltes, en bas */
+.trip-line {
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 22px;
+  transform: translateY(14px);
+}
+.trip-line.is-on {
+  transform: none;
+}
+.trip-line-track {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 4px;
+  height: 1px;
+  background: var(--line-strong);
+}
+.trip-line-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+.trip-line-truck {
+  position: absolute;
+  top: -5px;
+  width: 1px;
+  height: 11px;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+}
+.trip-line ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.trip-line li {
+  flex: 0 0 auto;
+}
+.trip-line button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 18px 0 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  transition: color 0.3s;
+}
+.trip-line button i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--fg-mute);
+  background: #09090b;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.trip-line li:last-child button {
+  flex-direction: row-reverse;
+}
+.trip-line li:last-child button i {
+  left: auto;
+  right: 0;
+}
+.trip-line button b {
+  font-weight: 500;
+}
+.trip-line button span {
+  color: var(--accent);
+}
+.trip-line button:hover,
+.trip-line li.is-current button {
+  color: #fff;
+}
+.trip-line li.is-done button i {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.trip-line li.is-current button i {
+  box-shadow:
+    0 0 0 4px rgba(245, 146, 57, 0.22),
+    0 0 14px var(--accent);
+}
+
+@media (max-width: 860px) {
+  .trip-intro {
+    min-height: 60vh;
+  }
+
+  .trip-card {
+    width: 100%;
+
+    gap: 10px;
+    padding: 14px 0;
+    background: transparent;
+    border-top: 1px solid var(--line);
+  }
+  .trip-card::before {
+    display: none;
+  }
+  .trip-title {
+    font-size: clamp(26px, 7.4vw, 36px);
+  }
+  .trip-hud {
+    top: calc(var(--nav-h) + 10px);
+    gap: 12px;
+    padding: 7px 12px;
+    font-size: 9px;
+  }
+  .trip-hud span:nth-child(2) {
+    display: none;
+  }
+  .trip-line {
+    left: 10px;
+    right: 10px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    padding: 12px 14px 32px;
+    background: rgba(9, 9, 11, 0.88);
+    border: 1px solid var(--line);
+  }
+  .trip-line-track {
+    left: 18px;
+    right: 18px;
+    top: 16px;
+  }
+  .trip-line ol {
+    position: relative;
+  }
+  .trip-line button {
+    position: static;
+    display: block;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+  }
+  .trip-line button i {
+    position: static;
+    display: block;
+  }
+  /* seule la halte en cours garde son nom, sous la ligne */
+  .trip-line button b,
+  .trip-line button span {
+    display: none;
+    position: absolute;
+    top: 18px;
+    left: 0;
+    white-space: nowrap;
+  }
+  .trip-line li.is-current button b,
+  .trip-line li.is-current button span {
+    display: block;
+  }
+  .trip-line button b {
+    left: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.trip {
+  overflow: clip;
+}
+.trip-card p {
+  color: #e0e1e3;
+}
+.trip-tags li {
+  border-radius: 6px;
+  background: #0b0d1199;
+}
+.trip-index {
+  font-size: 11px;
+}
+.trip-line button {
+  color: #c6c7ca;
+}
+.trip-card .btn {
+  font-size: 13px;
+  letter-spacing: 0;
+  border-radius: 8px;
+  padding: 14px 17px;
+}
+@media (max-width: 860px) {
+  .scene::after {
+    background: linear-gradient(#05070a99, transparent 25%, transparent 41%, #040609d9 55%, #040609 78%);
+  }
+  .trip-intro {
+    background: linear-gradient(#080808ee, #08080888);
+  }
+  .trip-index {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+  .trip-line button::after {
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 40px;
+    margin: -24px 0 0 -18px;
+  }
+}
+@media (max-height: 780px) {
+  .trip-card {
+    gap: 8px;
+  }
+  .trip-tags {
+    display: none;
+  }
+  .trip-title {
+    font-size: clamp(23px, 3vw, 34px);
+  }
+  .trip-card p {
+    font-size: 14px;
+  }
+}
+
+.trip-overlay {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: 2;
+  pointer-events: none;
+}
+.trip-description {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.trip-card {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  margin: 0;
+  transform: translateY(-42%);
+}
+.trip-card.is-current {
+  transform: translateY(-50%);
+}
+.trip-card.is-current a {
+  pointer-events: auto;
+}
+
+.trip-hud.is-on,
+.trip-line.is-on {
+  z-index: 3;
+}
+@media (max-width: 860px) {
+  .trip-card,
+  .trip-card.is-current {
+    top: 51%;
+    width: calc(100% - var(--gutter) * 2);
+    transform: none;
+  }
+}
+@media (max-height: 650px) {
+  .trip-card {
+    top: 42%;
+  }
+  .trip-line {
+    bottom: 4px;
+  }
+  .trip-hud {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-card:not(.is-current) {
+    opacity: 0;
+  }
+}
+
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0909094d, transparent 30%);
+}
+@media (max-width: 860px) {
+  .scene {
+    background-size: 155% auto;
+    background-position: 50% 25%;
+  }
+}
+@media (min-width: 861px) and (max-width: 1070px) {
+  .trip-line button {
+    letter-spacing: 0.03em;
+    font-size: 9px;
+  }
+}
+@media (max-height: 700px) and (max-width: 860px) {
+  .trip-card,
+  .trip-card.is-current {
+    top: 47%;
+    gap: 5px;
+  }
+  .trip-card p {
+    line-height: 1.35;
+  }
+  .trip-card .btn {
+    padding-block: 8px;
+    margin-top: 1px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene::after {
+    background: linear-gradient(90deg, #05070aff, #05070aea 29%, transparent 60%);
+  }
+  .trip-card,
+  .trip-card.is-current {
+    width: 38vw;
+    top: 51%;
+    transform: translateY(-50%);
+    padding: 0;
+    border: none;
+  }
+  .trip-index {
+    display: none;
+  }
+  .trip-title {
+    font-size: 20px;
+  }
+  .trip-card p,
+  .trip-card .btn {
+    font-size: 12px;
+  }
+}
+
+/* Sur la recette, laisser le libellé de chaque étape au-dessus de la pastille de développement. */
+body:has(.env-badge) .trip-line {
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+}
